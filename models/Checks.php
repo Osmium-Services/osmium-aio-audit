@@ -81,6 +81,7 @@ class Checks
      */
     public static function parseRobotsGroups(string $robotsTxt): array
     {
+        /** @var array<string, array<int, array{allow: bool, path: string}>> $groups */
         $groups = [];
         $current = [];
         $lastWasAgent = false;
@@ -103,7 +104,7 @@ class Checks
             $isRule = \in_array($field, ['allow', 'disallow', 'crawl-delay'], true);
             if ($isRule) $lastWasAgent = false;
             $addsRule = \in_array($field, ['allow', 'disallow'], true) && $value !== '';
-            if ($addsRule) self::addRule($groups, $current, $field === 'allow', $value);
+            if ($addsRule) $groups = self::addRule($groups, $current, $field === 'allow', $value);
         }
 
         return $groups;
@@ -189,12 +190,17 @@ class Checks
         return ['check_key' => $key, 'severity' => self::CATALOGUE[$key]['severity'], 'page_url' => $url, 'detail' => $detail];
     }
 
-    /** @param array<string, array<int, array{allow: bool, path: string}>> $groups */
-    private static function addRule(array &$groups, array $agents, bool $allow, string $path): void
+    /**
+     * @param array<string, array<int, array{allow: bool, path: string}>> $groups
+     * @return array<string, array<int, array{allow: bool, path: string}>>
+     */
+    private static function addRule(array $groups, array $agents, bool $allow, string $path): array
     {
         foreach ($agents as $agent) {
             $groups[$agent][] = ['allow' => $allow, 'path' => $path];
         }
+
+        return $groups;
     }
 
     private static function patternMatches(string $pattern, string $path): bool

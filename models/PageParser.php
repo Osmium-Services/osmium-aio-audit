@@ -192,6 +192,8 @@ class PageParser
     {
         $paths = [];
         foreach ($xpath->query('//a[@href]') as $anchor) {
+            if (!$anchor instanceof \DOMElement) continue;
+
             $path = self::internalPath(\trim($anchor->getAttribute('href')), $pagePath, $host);
             if ($path !== null) $paths[$path] = true;
         }
