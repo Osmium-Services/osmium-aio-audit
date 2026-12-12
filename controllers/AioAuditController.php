@@ -164,7 +164,7 @@ class AioAuditController extends AdminController
     /**
      * The finished run just before position $index in a newest-first list
      *
-     * @param list<array<string, mixed>> $runs newest first
+     * @param array<int, array<string, mixed>> $runs newest first
      * @return array<string, mixed>|null
      */
     private function previousDone(array $runs, int $index): ?array

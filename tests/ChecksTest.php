@@ -40,7 +40,7 @@ class ChecksTest extends TestCase
 
     /**
      * @return string[] sorted check keys raised for a url (null for site-wide findings)
-     * @param list<array<string, mixed>> $findings
+     * @param array<int, array<string, mixed>> $findings
      */
     private function keysFor(array $findings, ?string $url): array
     {

@@ -100,6 +100,7 @@ final class AioAuditMcpTest extends TestCase
         $fix = AioAuditMcp::shape($this->run_(), [$this->finding('jsonld_invalid', 'medium', '/c/', $detail)], null)['fixes'][0];
 
         $json = \json_encode($fix);
+        $this->assertIsString($json);
         $this->assertStringNotContainsString('jo.smith', $json);
         $this->assertStringNotContainsString('client-domain', $json);
         $this->assertStringContainsString('[email]', $fix['pages'][0]['detail']);
@@ -118,6 +119,7 @@ final class AioAuditMcpTest extends TestCase
         $run = $this->run_() + ['token' => 'abcdef0123456789abcdef0123456789', 'base_url' => 'http://internal.test', 'page_cap' => 500];
 
         $json = \json_encode(AioAuditMcp::shape($run, [], null));
+        $this->assertIsString($json);
 
         $this->assertStringNotContainsString('abcdef0123456789', $json);
         $this->assertStringNotContainsString('internal.test', $json);

@@ -111,7 +111,10 @@ class AuditStore extends Model
     /** @return array<int, array{id: int, url: string, source: string}> */
     public function pendingPages(int $runId, int $limit): array
     {
-        return $this->database->prepare(sql: $this->loadSqlFile('page-pending.sql'), bindings: [':run' => $runId, ':limit' => $limit])->resultset();
+        /** @var array<int, array{id: int, url: string, source: string}> $pages */
+        $pages = $this->database->prepare(sql: $this->loadSqlFile('page-pending.sql'), bindings: [':run' => $runId, ':limit' => $limit])->resultset();
+
+        return $pages;
     }
 
     /** @param array<string, mixed> $facts the parsed page (see PageParser), or empty for a page that did not return HTML */
@@ -158,7 +161,10 @@ class AuditStore extends Model
     /** @return array<int, array{check_key: string, severity: string, page_url: ?string, detail: ?string}> */
     public function findings(int $runId): array
     {
-        return $this->database->prepare(sql: $this->loadSqlFile('finding-all.sql'), bindings: [':run' => $runId])->resultset();
+        /** @var array<int, array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $findings */
+        $findings = $this->database->prepare(sql: $this->loadSqlFile('finding-all.sql'), bindings: [':run' => $runId])->resultset();
+
+        return $findings;
     }
 
     /**

@@ -26,7 +26,7 @@ class CheckSummaryTest extends TestCase
     /**
      * @return array<string, array<string, mixed>> rows keyed by check
      * @param array{live: bool, robots: bool, sitemapPages: int, htmlPages: int, home: bool}|null $coverage
-     * @param list<array<string, mixed>> $findings
+     * @param array<int, array{check_key: string, page_url: ?string, detail: ?string}> $findings
      */
     private function byKey(array $findings, ?array $coverage): array
     {

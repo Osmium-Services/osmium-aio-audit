@@ -283,7 +283,7 @@ class Checks
     /**
      * The home page should name the business or the site in structured data
      *
-     * @param list<array<string, mixed>> $pages
+     * @param array<int, array<string, mixed>> $pages
      * @return array<int, array{check_key: string, severity: string, page_url: string|null, detail: string|null}>
      */
     private static function homeFindings(array $pages): array

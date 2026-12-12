@@ -57,7 +57,7 @@ class ReportExport
 
     /**
      * @return string[]
-     * @param list<array<string, mixed>> $findings
+     * @param array<int, array<string, mixed>> $findings
      */
     private static function sections(array $findings): array
     {

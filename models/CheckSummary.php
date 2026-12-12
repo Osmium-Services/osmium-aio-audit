@@ -68,7 +68,7 @@ class CheckSummary
     /**
      * @return array{0: string, 1: string} status and detail
      * @param array{live: bool, robots: bool, sitemapPages: int, htmlPages: int, home: bool} $coverage
-     * @param list<array<string, mixed>> $hits
+     * @param array<int, array{page_url: ?string, detail: ?string}> $hits
      */
     private static function outcome(string $checkKey, array $hits, ?array $coverage): array
     {

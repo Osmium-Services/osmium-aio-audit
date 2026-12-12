@@ -73,7 +73,7 @@ class AioAuditReport
             $counts[$finding['severity']]++;
         }
 
-        return $counts;
+        return $counts; // @phpstan-ignore return.type (the increments never add a key to the four set above)
     }
 
     /** @return array{label: string, class: string}|null the traffic-light badge for a score, or null when the run has none */

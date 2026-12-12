@@ -106,10 +106,23 @@ class PageParser
         return $dom;
     }
 
+    /**
+     * The nodes an XPath query finds; an expression that cannot be evaluated finds none
+     *
+     * @return \DOMNodeList<\DOMNode>
+     */
+    private static function nodes(\DOMXPath $xpath, string $query): \DOMNodeList
+    {
+        /** @var \DOMNodeList<\DOMNode>|false $found */
+        $found = $xpath->query($query);
+
+        return $found !== false ? $found : (new \DOMDocument())->getElementsByTagName('none');
+    }
+
     private static function metaContent(\DOMXPath $xpath, string $attribute, string $value): string
     {
         $query = '//meta[translate(@' . $attribute . ', "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")="' . $value . '"]';
-        $node = $xpath->query($query)->item(0);
+        $node = self::nodes($xpath, $query)->item(0);
         $isElement = $node instanceof \DOMElement;
 
         return $isElement ? \trim($node->getAttribute('content')) : '';
@@ -120,7 +133,7 @@ class PageParser
     {
         $query = $root . '//text()[not(ancestor::script or ancestor::style or ancestor::noscript or ancestor::template)]';
         $parts = [];
-        foreach ($xpath->query($query) as $node) {
+        foreach (self::nodes($xpath, $query) as $node) {
             $parts[] = $node->nodeValue;
         }
 
@@ -137,12 +150,12 @@ class PageParser
     /** An app framework's container (#root, #app, #__next ...) with no text in it, on a page that loads scripts */
     private static function hasEmptyAppShell(\DOMXPath $xpath): bool
     {
-        $hasScripts = $xpath->query('//script[@src]')->length > 0;
+        $hasScripts = self::nodes($xpath, '//script[@src]')->length > 0;
         if (!$hasScripts) return false;
 
         foreach (self::APP_ROOT_IDS as $id) {
             $root = '//*[@id="' . $id . '"]';
-            $exists = $xpath->query($root)->length > 0;
+            $exists = self::nodes($xpath, $root)->length > 0;
             $isEmpty = $exists && self::visibleText($xpath, $root) === '';
             if ($isEmpty) return true;
         }
@@ -154,7 +167,7 @@ class PageParser
     private static function jsonLd(\DOMXPath $xpath): array
     {
         $found = ['blocks' => 0, 'invalid' => 0, 'types' => []];
-        foreach ($xpath->query('//script[@type="application/ld+json"]') as $script) {
+        foreach (self::nodes($xpath, '//script[@type="application/ld+json"]') as $script) {
             $found['blocks']++;
             $decoded = \json_decode($script->textContent, associative: true);
             $isBroken = \json_last_error() !== JSON_ERROR_NONE;
@@ -191,7 +204,7 @@ class PageParser
     private static function internalLinks(\DOMXPath $xpath, string $pagePath, string $host): array
     {
         $paths = [];
-        foreach ($xpath->query('//a[@href]') as $anchor) {
+        foreach (self::nodes($xpath, '//a[@href]') as $anchor) {
             if (!$anchor instanceof \DOMElement) continue;
 
             $path = self::internalPath(\trim($anchor->getAttribute('href')), $pagePath, $host);
