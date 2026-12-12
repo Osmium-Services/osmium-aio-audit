@@ -255,8 +255,10 @@ class ChecksTest extends TestCase
 
             $this->assertCount(1, $findings, $bot);
             $this->assertSame($expected, $findings[0]['check_key'], $bot);
-            $this->assertStringStartsWith($bot . ' (', $findings[0]['detail']);
-            $this->assertStringContainsString('its own group', $findings[0]['detail']);
+            $detail = $findings[0]['detail'];
+            $this->assertNotNull($detail, $bot);
+            $this->assertStringStartsWith($bot . ' (', $detail);
+            $this->assertStringContainsString('its own group', $detail);
         }
     }
 
