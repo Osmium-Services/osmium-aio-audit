@@ -85,6 +85,7 @@ class AioAuditMcp
     /**
      * @param array<int, array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $findings
      * @return array<int, array{check_key: string, label: string, status: string, detail: string}> every check and its result
+     * @param array<string, mixed> $run
      */
     private static function checks(array $findings, array $run): array
     {

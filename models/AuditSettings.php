@@ -41,6 +41,7 @@ class AuditSettings
     /**
      * @param array<string, mixed> $input
      * @throws \InvalidArgumentException
+     * @return array{pageCap: int, delayMs: int, baseUrl: string}
      */
     public static function save(array $input, string $path = self::PATH): array
     {
@@ -57,7 +58,10 @@ class AuditSettings
         return $clean;
     }
 
-    /** @param array<string, mixed> $input */
+    /**
+     * @param array<string, mixed> $input
+     * @return array{pageCap: int, delayMs: int, baseUrl: string}
+     */
     private static function clean(array $input): array
     {
         $defaults = self::defaults();

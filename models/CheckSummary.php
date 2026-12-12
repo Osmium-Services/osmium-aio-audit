@@ -65,7 +65,11 @@ class CheckSummary
         return $rows;
     }
 
-    /** @return array{0: string, 1: string} status and detail */
+    /**
+     * @return array{0: string, 1: string} status and detail
+     * @param array{live: bool, robots: bool, sitemapPages: int, htmlPages: int, home: bool} $coverage
+     * @param list<array<string, mixed>> $hits
+     */
     private static function outcome(string $checkKey, array $hits, ?array $coverage): array
     {
         if ($hits !== []) return [self::FAIL, self::failDetail($checkKey, $hits)];
@@ -85,7 +89,10 @@ class CheckSummary
         return $pages === 1 ? '1 page affected' : "{$pages} pages affected";
     }
 
-    /** @return array{0: string, 1: string} */
+    /**
+     * @return array{0: string, 1: string}
+     * @param array{live: bool, robots: bool, sitemapPages: int, htmlPages: int, home: bool} $coverage
+     */
     private static function coveredOutcome(string $checkKey, array $coverage): array
     {
         $bots = Checks::botsFor($checkKey);
@@ -98,7 +105,11 @@ class CheckSummary
         };
     }
 
-    /** @param string[] $bots */
+    /**
+     * @param string[] $bots
+     * @param array{live: bool, robots: bool, sitemapPages: int, htmlPages: int, home: bool} $coverage
+     * @return array{0: string, 1: string}
+     */
     private static function botOutcome(array $bots, array $coverage): array
     {
         if (!$coverage['live']) return [self::SKIPPED, 'Skipped: runs on live only'];

@@ -66,7 +66,7 @@ class Checks
             $findings = \array_merge($findings, self::pageFindings($page));
         }
 
-        return \array_values(\array_merge(
+        return \array_values(\array_merge( // @phpstan-ignore arrayValues.list (array_merge already renumbers; kept as the explicit list guarantee)
             $findings,
             self::homeFindings($pages),
             self::robotsFindings((string) ($context['robotsTxt'] ?? ''), (bool) ($context['isLive'] ?? false)),
@@ -185,6 +185,7 @@ class Checks
         return ['live' => $live, 'robots' => $live && (bool) ($context['robotsRead'] ?? false), 'sitemapPages' => $sitemapPages, 'htmlPages' => $htmlPages, 'home' => $home];
     }
 
+    /** @return array{check_key: string, severity: string, page_url: string|null, detail: string|null} */
     private static function finding(string $key, ?string $url, ?string $detail = null): array
     {
         return ['check_key' => $key, 'severity' => self::CATALOGUE[$key]['severity'], 'page_url' => $url, 'detail' => $detail];
@@ -193,6 +194,7 @@ class Checks
     /**
      * @param array<string, array<int, array{allow: bool, path: string}>> $groups
      * @return array<string, array<int, array{allow: bool, path: string}>>
+     * @param list<string> $agents
      */
     private static function addRule(array $groups, array $agents, bool $allow, string $path): array
     {
@@ -212,7 +214,12 @@ class Checks
         return \preg_match($regex, $path) === 1;
     }
 
-    /** The checks that look at one page: a fetch error, or on an indexable HTML page structured data, rendering and snippets */
+    /**
+     * The checks that look at one page: a fetch error, or on an indexable HTML page structured data, rendering and snippets
+     *
+     * @param array<string, mixed> $page
+     * @return array<int, array{check_key: string, severity: string, page_url: string|null, detail: string|null}>
+     */
     private static function pageFindings(array $page): array
     {
         $url = $page['url'];
@@ -230,7 +237,12 @@ class Checks
         return \array_merge(self::structuredDataFindings($page), self::renderingFindings($page), self::snippetFindings($page));
     }
 
-    /** JSON-LD on an indexable HTML page: none at all, or a block that does not parse */
+    /**
+     * JSON-LD on an indexable HTML page: none at all, or a block that does not parse
+     *
+     * @param array<string, mixed> $page
+     * @return array<int, array{check_key: string, severity: string, page_url: string|null, detail: string|null}>
+     */
     private static function structuredDataFindings(array $page): array
     {
         $findings = [];
@@ -242,7 +254,12 @@ class Checks
         return $findings;
     }
 
-    /** Almost no text in the raw HTML beside an empty app container: the text probably arrives with JavaScript */
+    /**
+     * Almost no text in the raw HTML beside an empty app container: the text probably arrives with JavaScript
+     *
+     * @param array<string, mixed> $page
+     * @return array<int, array{check_key: string, severity: string, page_url: string|null, detail: string|null}>
+     */
     private static function renderingFindings(array $page): array
     {
         $words = (int) ($page['word_count'] ?? 0);
@@ -252,6 +269,10 @@ class Checks
         return $isJsOnly ? [self::finding('js_only_content', $page['url'], "{$words} words in the HTML")] : [];
     }
 
+    /**
+     * @param array<string, mixed> $page
+     * @return array<int, array{check_key: string, severity: string, page_url: string|null, detail: string|null}>
+     */
     private static function snippetFindings(array $page): array
     {
         $blocked = PageParser::blocksSnippets((string) ($page['robots'] ?? ''));
@@ -259,7 +280,12 @@ class Checks
         return $blocked ? [self::finding('snippet_blocked', $page['url'], (string) $page['robots'])] : [];
     }
 
-    /** The home page should name the business or the site in structured data */
+    /**
+     * The home page should name the business or the site in structured data
+     *
+     * @param list<array<string, mixed>> $pages
+     * @return array<int, array{check_key: string, severity: string, page_url: string|null, detail: string|null}>
+     */
     private static function homeFindings(array $pages): array
     {
         foreach ($pages as $page) {
@@ -285,7 +311,11 @@ class Checks
         return false;
     }
 
-    /** One site-wide finding per AI crawler robots.txt keeps off the home page. Live only: dev and staging block everything on purpose. */
+    /**
+     * One site-wide finding per AI crawler robots.txt keeps off the home page. Live only: dev and staging block everything on purpose.
+     *
+     * @return array<int, array{check_key: string, severity: string, page_url: string|null, detail: string|null}>
+     */
     private static function robotsFindings(string $robotsTxt, bool $isLive): array
     {
         if (!$isLive) return [];

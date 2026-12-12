@@ -57,7 +57,11 @@ class AuditStore extends Model
         return $this->database->prepare(sql: $this->loadSqlFile('run-recent.sql'), bindings: [':limit' => $limit])->resultset();
     }
 
-    /** The finished run just before this one, for the comparison */
+    /**
+     * The finished run just before this one, for the comparison
+     *
+     * @return array<string, mixed>|null
+     */
     public function previousDoneRun(int $beforeId): ?array
     {
         $row = $this->database->prepare(sql: $this->loadSqlFile('run-latest-done.sql'), bindings: [':before' => $beforeId])->single();

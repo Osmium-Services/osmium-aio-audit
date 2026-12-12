@@ -17,12 +17,17 @@ class CheckSummaryTest extends TestCase
 {
     private const LIVE = ['live' => true, 'robots' => true, 'sitemapPages' => 50, 'htmlPages' => 48, 'home' => true];
 
+    /** @return array{check_key: string, severity: string, page_url: string|null, detail: string|null} */
     private function finding(string $key, ?string $url, ?string $detail = null): array
     {
         return ['check_key' => $key, 'severity' => Checks::CATALOGUE[$key]['severity'], 'page_url' => $url, 'detail' => $detail];
     }
 
-    /** @return array<string, array<string, mixed>> rows keyed by check */
+    /**
+     * @return array<string, array<string, mixed>> rows keyed by check
+     * @param array{live: bool, robots: bool, sitemapPages: int, htmlPages: int, home: bool}|null $coverage
+     * @param list<array<string, mixed>> $findings
+     */
     private function byKey(array $findings, ?array $coverage): array
     {
         $rows = [];
@@ -164,6 +169,10 @@ class CheckSummaryTest extends TestCase
 
     // ---- Checks::coverage, what a run records
 
+    /**
+     * @param array<string, mixed> $over
+     * @return array<string, mixed>
+     */
     private function page(string $url, array $over = []): array
     {
         return $over + ['url' => $url, 'in_sitemap' => 1, 'status_code' => 200, 'robots' => 'index', 'jsonld_types' => []];

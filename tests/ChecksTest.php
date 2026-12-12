@@ -15,7 +15,12 @@ require_once __DIR__ . '/../models/Scoring.php';
 
 class ChecksTest extends TestCase
 {
-    /** A healthy page; each test overrides what it wants to break */
+    /**
+     * A healthy page; each test overrides what it wants to break
+     *
+     * @param array<string, mixed> $over
+     * @return array<string, mixed>
+     */
     private function page(string $url, array $over = []): array
     {
         return $over + [
@@ -24,12 +29,19 @@ class ChecksTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $over
+     * @return array<string, mixed>
+     */
     private function home(array $over = []): array
     {
         return $this->page('/', $over + ['jsonld_types' => ['Organization', 'WebSite']]);
     }
 
-    /** @return string[] sorted check keys raised for a url (null for site-wide findings) */
+    /**
+     * @return string[] sorted check keys raised for a url (null for site-wide findings)
+     * @param list<array<string, mixed>> $findings
+     */
     private function keysFor(array $findings, ?string $url): array
     {
         $keys = [];
@@ -130,6 +142,7 @@ class ChecksTest extends TestCase
         $this->assertSame([], $findings);
     }
 
+    /** @return list<array{string}> */
     public static function acceptedTypes(): array
     {
         return [['Organization'], ['LocalBusiness'], ['Plumber'], ['ProfessionalService'], ['WebSite'], ['website'], ['OnlineStore']];

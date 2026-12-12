@@ -18,11 +18,13 @@ require_once __DIR__ . '/../models/AioAuditMcp.php';
 /** The audit tool the /mcp endpoint offers: a score, counts and capped, masked fixes. Read only, no addresses. */
 final class AioAuditMcpTest extends TestCase
 {
+    /** @return array<string, mixed> */
     private function run_(): array
     {
         return ['id' => 7, 'started_at' => '2026-11-20 09:00:00', 'pages_checked' => 40, 'score' => 82, 'status' => 'done'];
     }
 
+    /** @return array{check_key: string, severity: string, page_url: string|null, detail: string|null} */
     private function finding(string $check, string $severity, ?string $url, ?string $detail = null): array
     {
         return ['check_key' => $check, 'severity' => $severity, 'page_url' => $url, 'detail' => $detail];

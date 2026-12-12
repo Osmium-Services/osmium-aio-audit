@@ -25,6 +25,7 @@ class PageParserTest extends TestCase
 </body></html>
 HTML;
 
+    /** @return array<string, mixed> */
     private function parsed(string $html = self::PAGE): array
     {
         return PageParser::parse($html, '/solar/', 'example.com');
@@ -116,6 +117,7 @@ HTML;
         $this->assertSame($expected, $page['app_shell']);
     }
 
+    /** @return array<string, array{string, bool}> */
     public static function shells(): array
     {
         $script = '<script src="/bundle.js"></script>';
@@ -138,6 +140,7 @@ HTML;
         $this->assertSame($expected, PageParser::blocksSnippets($robots));
     }
 
+    /** @return array<string, array{string, bool}> */
     public static function snippetDirectives(): array
     {
         return [
